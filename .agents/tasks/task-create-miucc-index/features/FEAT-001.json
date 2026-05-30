@@ -1,0 +1,38 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Create index.html for MiUCC product page using the same CSS/layout design pattern from 'index (17).html' but with MiUCC content derived from the XLSX data files. Single self-contained HTML file with all CSS and JS inline.",
+  "status": "completed",
+  "steps": [
+    "Create /projects/sandbox/Project-miucc/index.html with the exact same CSS framework from 'index (17).html' including: .wa-banner, .floating-wa, .header, .tabs-container, .tabs, .tab-content, .card, .faq-item/.faq-question/.faq-answer, .info-box, .highlight-box, table styles, badges, responsive media queries, print styles, @keyframes fadeInUp",
+    "Set the WA banner link to: https://wa.me/6287781896087?text=Pak%20Petrus%2C%20saya%20mau%20tanya%20soal%20MiUCC with text 'Petrus Jakub Partner Bisnis Manulife' and phone '087781896087'. Same WA SVG icon.",
+    "Set header to: h1='MiUCC - Mi Ultimate Critical Care', p='Asuransi Penyakit Kritis dari PT Asuransi Jiwa Manulife Indonesia'",
+    "Create 5 tabs: 'Ringkasan Produk' (data-tab='ringkasan'), 'Manfaat' (data-tab='manfaat'), 'Ilustrasi' (data-tab='ilustrasi'), 'Cara Klaim' (data-tab='klaim'), 'FAQ' (data-tab='faq')",
+    "Tab 1 - Ringkasan Produk: Explain MiUCC is critical illness (penyakit kritis) insurance covering 50 diseases, lump sum payment. Include product specs from context.json product_data.specifications. Include claim statistics (kanker 71%, jantung 13%, etc). Key selling points: bayar premi 5 tahun, dilindungi 20 tahun; double benefit (100% UP + 100% ROP); all benefits dijamin (guaranteed). Use simple Indonesian language for laypersons.",
+    "Tab 2 - Manfaat: Detail all 4 benefits (Penyakit Kritis 100% UP + 100% ROP, Meninggal Dunia 160% ROP, Akhir Pertanggungan 110% ROP, Angioplasti 25% UP max 200jt). Include the Nilai Tunai table (surrender value percentages by year). Include the premium rate table per 1000 UP by age group. Use info-box and highlight-box for key facts.",
+    "Tab 3 - Ilustrasi: Show the illustration for Pria 30 tahun, UP Rp 1 Miliar, Premi 5 tahun. Include the year-by-year table from illustration_table_yearly data showing Usia, Tahun Polis, Premi Dasar, Manfaat Penyakit Kritis, Manfaat Meninggal, Nilai Tunai (all in ribuan rupiah). Include a summary card showing total premi paid vs total potential benefits. Add disclaimer that this is illustration only.",
+    "Tab 4 - Cara Klaim: Document the claim process from the illustration XLSX data - klaim penyakit kritis requires: Polis, Formulir Klaim, Surat Keterangan Dokter, Pemeriksaan Penunjang Medis, Fotokopi KTP. Klaim meninggal dunia requires additional docs. Klaim Akhir Masa Pertanggungan simpler. Include contact info (021-2555-7777, email customerserviceid@manulife.com). Explain 30-day submission window.",
+    "Tab 5 - FAQ: Create 8-10 FAQ items using faq-item/faq-question/faq-answer pattern. Questions should cover: Apa itu MiUCC?, Berapa penyakit yang di-cover?, Apa bedanya MiUCC dengan asuransi kesehatan?, Berapa premi MiUCC?, Apa itu Periode Eliminasi?, Apa yang terjadi jika tidak ada klaim sampai akhir?, Apakah premi bisa dicicil?, Siapa saja yang bisa membeli MiUCC?, Bagaimana jika saya mau batalkan polis? Write answers in simple layperson Indonesian.",
+    "Add floating WA button at bottom-right with same link and tooltip 'Petrus Jakub - 087781896087'",
+    "Include the JavaScript for: tab navigation click handling, FAQ accordion toggle. Same patterns as index (17).html.",
+    "Ensure fully responsive: mobile-friendly at 600px breakpoint, scrollable tabs, readable tables on mobile"
+  ],
+  "acceptance_criteria": [
+    "File /projects/sandbox/Project-miucc/index.html exists and is valid HTML",
+    "All 5 tabs are present and clickable with correct content",
+    "WA links use the MiUCC message text (not MiUHC)",
+    "Header shows 'MiUCC - Mi Ultimate Critical Care'",
+    "Content is in Bahasa Indonesia written for laypersons",
+    "No external dependencies (all CSS/JS inline)",
+    "Premium table and illustration data matches the XLSX source files",
+    "All 50 critical illness diseases are NOT individually listed (too verbose for layperson page) - just mention '50 penyakit kritis' with key examples",
+    "Responsive design works on mobile viewport"
+  ],
+  "verification": [
+    "Run: python3 -c \"content=open('/projects/sandbox/Project-miucc/index.html').read(); assert 'MiUCC' in content; assert 'Mi Ultimate Critical Care' in content; assert 'MiUHC' not in content; assert '6287781896087' in content; assert 'saya%20mau%20tanya%20soal%20MiUCC' in content; print('PASS')\"",
+    "Run: python3 -c \"content=open('/projects/sandbox/Project-miucc/index.html').read(); assert 'tab-ringkasan' in content; assert 'tab-manfaat' in content; assert 'tab-ilustrasi' in content; assert 'tab-klaim' in content; assert 'tab-faq' in content; assert 'faq-item' in content; print('PASS - all tabs present')\"",
+    "Run: python3 -c \"content=open('/projects/sandbox/Project-miucc/index.html').read(); assert '<link' not in content.lower() or 'rel=' not in content; assert len(content) > 10000; print(f'PASS - file size: {len(content)} chars, self-contained')\""
+  ],
+  "blocked_reason": null,
+  "findings": "All 3 verification scripts pass. File is 29457 chars, self-contained HTML with no external dependencies. No MiUHC references present. All 5 tabs functional with correct data-tab attributes and tab-content IDs."
+}
