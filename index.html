@@ -309,29 +309,27 @@ body{padding-top:0}
 <option value="10000000000">Rp 10 Miliar</option>
 </select>
 </div>
+<div class="calc-control-group">
+<label for="calc-mode">Mode Pembayaran</label>
+<select id="calc-mode">
+<option value="tahunan" selected>Tahunan</option>
+<option value="semesteran">Semesteran</option>
+<option value="kuartalan">Kuartalan</option>
+<option value="bulanan">Bulanan</option>
+</select>
+</div>
 </div>
 
 <div id="calc-results">
 <h3>Premi MiUCC</h3>
 <p class="calc-subtitle">Premi hanya dibayar <strong>5 tahun</strong>, perlindungan berlaku <strong>20 tahun</strong></p>
 <div class="stats-grid" id="calc-premi-grid">
-<div class="stat-card calc-animated">
-<div class="stat-value" id="calc-tahunan">-</div>
-<div class="stat-label">Premi Tahunan</div>
-</div>
-<div class="stat-card calc-animated">
-<div class="stat-value" id="calc-semesteran">-</div>
-<div class="stat-label">Premi Semesteran<br>(per 6 bulan)</div>
-</div>
-<div class="stat-card calc-animated">
-<div class="stat-value" id="calc-kuartalan">-</div>
-<div class="stat-label">Premi Kuartalan<br>(per 3 bulan)</div>
-</div>
-<div class="stat-card calc-animated">
-<div class="stat-value" id="calc-bulanan">-</div>
-<div class="stat-label">Premi Bulanan</div>
+<div class="stat-card calc-animated" style="grid-column:1/-1;border-top:4px solid #00a758">
+<div class="stat-value" id="calc-premi-display" style="font-size:2rem">-</div>
+<div class="stat-label" id="calc-premi-label" style="font-size:.95rem;margin-top:6px">Premi Tahunan</div>
 </div>
 </div>
+<p class="calc-subtitle" id="calc-premi-annual-ref" style="text-align:center;margin-top:10px;display:none">Premi Tahunan: <strong id="calc-annual-ref-value">-</strong></p>
 
 <h3>Ringkasan Manfaat</h3>
 <div class="stats-grid" id="calc-manfaat-grid">
@@ -606,7 +604,7 @@ var rateTable = [
     {min:0, max:17, rate:19.51},
     {min:18, max:30, rate:26.07},
     {min:31, max:40, rate:50.29},
-    {min:41, max:50, rate:117.11},
+    {min:41, max:50, rate:117.1065},
     {min:51, max:55, rate:216.46},
     {min:56, max:60, rate:259.75}
 ];
@@ -616,6 +614,10 @@ function getRate(age) {
         if (age >= rateTable[i].min && age <= rateTable[i].max) return rateTable[i].rate;
     }
     return 0;
+}
+
+function roundToHundred(num) {
+    return Math.round(num / 100) * 100;
 }
 
 function formatRp(num) {
@@ -641,26 +643,63 @@ for (var i = 0; i <= 60; i++) {
     usiaSelect.appendChild(opt);
 }
 
+var modeLabels = {
+    tahunan: 'Premi Tahunan',
+    semesteran: 'Premi Semesteran (per 6 bulan)',
+    kuartalan: 'Premi Kuartalan (per 3 bulan)',
+    bulanan: 'Premi Bulanan'
+};
+
+var modeMultipliers = {
+    tahunan: 1,
+    semesteran: 0.525,
+    kuartalan: 0.275,
+    bulanan: 0.095
+};
+
+var modePerYear = {
+    tahunan: 1,
+    semesteran: 2,
+    kuartalan: 4,
+    bulanan: 12
+};
+
 function calculate() {
     var age = parseInt(document.getElementById('calc-usia').value);
     var up = parseInt(document.getElementById('calc-up').value);
+    var mode = document.getElementById('calc-mode').value;
     var rate = getRate(age);
 
-    var annualPremium = (up / 1000000) * rate * 1000;
-    var semiAnnual = annualPremium * 0.52;
-    var quarterly = annualPremium * 0.265;
-    var monthly = annualPremium * 0.09;
+    var annualPremium = roundToHundred((up / 1000000) * rate * 1000);
 
-    var totalPremi5 = annualPremium * 5;
+    var modePremium;
+    if (mode === 'tahunan') {
+        modePremium = annualPremium;
+    } else {
+        modePremium = roundToHundred(annualPremium * modeMultipliers[mode]);
+    }
+
+    // Display selected mode premium
+    document.getElementById('calc-premi-display').textContent = formatRp(modePremium);
+    document.getElementById('calc-premi-label').textContent = modeLabels[mode];
+
+    // Show annual reference if not tahunan
+    var annualRef = document.getElementById('calc-premi-annual-ref');
+    if (mode !== 'tahunan') {
+        annualRef.style.display = 'block';
+        document.getElementById('calc-annual-ref-value').textContent = formatRp(annualPremium);
+    } else {
+        annualRef.style.display = 'none';
+    }
+
+    // Total premi 5 tahun based on selected mode
+    var totalPerYear = modePremium * modePerYear[mode];
+    var totalPremi5 = totalPerYear * 5;
+
     var manfaatPK = up + totalPremi5;
     var manfaatMD = totalPremi5 * 1.6;
     var manfaatAkhir = totalPremi5 * 1.1;
     var manfaatAngio = Math.min(up * 0.25, 200000000);
-
-    document.getElementById('calc-tahunan').textContent = formatRp(annualPremium);
-    document.getElementById('calc-semesteran').textContent = formatRp(semiAnnual);
-    document.getElementById('calc-kuartalan').textContent = formatRp(quarterly);
-    document.getElementById('calc-bulanan').textContent = formatRp(monthly);
 
     document.getElementById('calc-total-premi').textContent = formatRp(totalPremi5);
     document.getElementById('calc-manfaat-pk').textContent = formatRp(manfaatPK);
@@ -679,6 +718,7 @@ function calculate() {
 
 document.getElementById('calc-usia').addEventListener('change', calculate);
 document.getElementById('calc-up').addEventListener('change', calculate);
+document.getElementById('calc-mode').addEventListener('change', calculate);
 
 // Initial calculation
 calculate();
